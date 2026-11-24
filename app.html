@@ -79,7 +79,7 @@ button.done{background:#1b7f3b;color:#fff;border-color:#1b7f3b;pointer-events:no
 .dp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #ddd}
 .dp:first-of-type{border-top:0}.dp .cn{min-width:78px;font-weight:600}
 .dp button{flex:1;min-width:130px;text-align:left}
-.pk{display:flex;flex-direction:column;gap:3px;text-align:left;min-width:168px;flex:1 1 168px;padding:12px}.pk b{font-size:17px;margin-bottom:4px}.eq{display:flex;justify-content:space-between;gap:12px;font-size:14px}.eq i{font-style:normal}.eq u{text-decoration:none;font-variant-numeric:tabular-nums}.eq.tot{font-weight:700;border-top:1.5px solid currentColor;margin-top:4px;padding-top:5px}
+.pk{display:flex;flex-direction:column;gap:3px;text-align:left;min-width:220px;flex:1 1 220px;padding:12px}.eq i,.eq u{white-space:nowrap}.pk b{font-size:17px;margin-bottom:4px}.eq{display:flex;justify-content:space-between;gap:12px;font-size:14px}.eq i{font-style:normal}.eq u{text-decoration:none;font-variant-numeric:tabular-nums}.eq.tot{font-weight:700;border-top:1.5px solid currentColor;margin-top:4px;padding-top:5px}.eq.sep{border-top:1.5px solid currentColor;margin-top:4px;padding-top:5px}
 .pv{max-height:110px;max-width:100%;display:block;border:1px solid #ccc;margin-top:6px}
 .crow{border:1.5px solid var(--ink);margin:8px 0;background:#fff}
 .crow>summary{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;list-style:none;min-height:56px}
@@ -540,11 +540,15 @@ async function bookingViews(){
   const mineSet=new Set(mine.map(b=>`${b.chair_id}|${b.day}|${b.block}`));
   const mineDays={};mine.forEach(b=>{(mineDays[b.day]=mineDays[b.day]||[]).push(b)});
   const lab=b=>b==='AM'?'morning':'afternoon';
-  let h=`<div class="card"><p class="small" style="margin:0">chair credit bank</p><div class="bank">${fmt$(S.balance)}</div>
-   <p class="small"><b>Bonus</b> is extra we add when you buy bigger packs. A full day is $100 and a half day is $65, taken from your bank. Your bank never expires and is non-refundable. Any refund (at the owner&rsquo;s discretion) is based on what you actually paid.</p>
-   <p class="small" style="margin:12px 0 6px"><b>Add chair credits</b></p>
-   <div style="display:flex;flex-wrap:wrap;gap:10px">${[['half','Half day',65,65],['day','1 day',100,100],['d4','4 days',380,400],['d7','7 days',630,700],['d14','14 days',1190,1400],['d20','20 days',1500,2000]].map(x=>{const m=n=>'$'+n.toLocaleString('en-US'),bn=x[3]-x[2];return `<button class="pk" data-pay="credits|${x[0]}"><b>${x[1]}</b><span class="eq"><i>You pay</i><u>${m(x[2])}</u></span>${bn?`<span class="eq"><i>+ Bonus</i><u>${m(bn)}</u></span>`:''}<span class="eq tot"><i>= In your bank</i><u>${m(x[3])}</u></span></button>`}).join('')}</div>
-   <p class="small" style="margin-top:8px">The more days you buy, the less each day costs. Secure checkout by Stripe.</p></div>`;
+  // Black Friday 2026 pack bonus, Nov 25 12am to Dec 1 11:59pm Portland. Must match functions/stripe-checkout/promo.ts (the server decides the real credits).
+  const BF={d4:1,d7:2,d14:4,d20:5}; // free days added; each is 100 credits
+  const bfOn=()=>{const n=Date.now();return n>=Date.parse('2026-11-25T08:00:00Z')&&n<Date.parse('2026-12-02T08:00:00Z')};
+  let h=`<div class="card"><p class="small" style="margin:0">your booking credits (not dollars)</p><div class="bank">${S.balance.toLocaleString('en-US')} credits</div>
+   <p class="small"><b>Booking credits are not dollars.</b> They are credits toward chair time only: a full day books for 100 credits and a half day for 65. Bigger packs give you more credits for each dollar you pay. Credits never expire, cannot be cashed out and are non-refundable. Any refund (at the owner&rsquo;s discretion) is based on the dollars you actually paid, not your credits.</p>
+   <p class="small" style="margin:12px 0 6px"><b>Buy booking credits</b></p>
+   ${bfOn()?'<p class="small" style="margin:0 0 8px"><b>Black Friday:</b> free days on 4, 7, 14 and 20-day packs through Tue Dec 1. Each free day is 100 booking credits.</p>':''}
+   <div style="display:flex;flex-wrap:wrap;gap:10px">${[['half','Half day',65,65],['day','1 day',100,100],['d4','4 days',380,400],['d7','7 days',630,700],['d14','14 days',1190,1400],['d20','20 days',1500,2000]].map(x=>{const m=n=>'$'+n.toLocaleString('en-US'),c=n=>n.toLocaleString('en-US'),f=bfOn()&&BF[x[0]]||0;return `<button class="pk" data-pay="credits|${x[0]}"><b>${x[1]}${f?` + ${f} free`:''}</b><span class="eq"><i>Dollars you pay</i><u>${m(x[2])}</u></span>${f?`<span class="eq sep"><i>Booking credits</i><u>${c(x[3])}</u></span><span class="eq"><i>+ ${f} free ${f===1?'day':'days'}</i><u>${c(f*100)}</u></span><span class="eq tot"><i>Total booking credits</i><u>${c(x[3]+f*100)}</u></span>`:`<span class="eq tot"><i>Booking credits</i><u>${c(x[3])}</u></span>`}</button>`}).join('')}</div>
+   <p class="small" style="margin-top:8px">The more days you buy, the more booking credits you get for each dollar. Secure checkout by Stripe.</p></div>`;
   // week overview
   const wk=weekOf(S.wk);
   const wl=new Date(wk[0]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+' to '+new Date(wk[6]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
