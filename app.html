@@ -882,8 +882,10 @@ async function renderEventsOwner(){
   h+=`<h2>Upcoming (${up.length})</h2>`+(up.length?table(up):'<p class="small">Nothing coming up. Add your first event above.</p>');
   if(past.length)h+=`<details style="margin-top:10px"><summary class="small">past events (${past.length})</summary>${table(past)}</details>`;
   h+=`<div id="evwho"></div><h2>Google Calendar</h2><p class="small">Every event you post here can show up in your Google Calendar. On a computer, open Google Calendar, then <b>Other calendars &rarr; + &rarr; From URL</b>, and paste this link. Google refreshes it every few hours.</p>
-    <div class="row"><input id="ev-feed" readonly value="${feed}" style="flex:1;min-width:220px;font-size:14px"><button id="ev-copy">copy link</button></div>`;
+    <div class="row"><input id="ev-feed" readonly value="${feed}" style="flex:1;min-width:220px;font-size:14px"><button id="ev-copy">copy link</button></div>
+    <h2>Chair bookings: Google Calendar link</h2><div id="chairfeed"><p class="small">loading...</p></div>`;
   box.innerHTML=h;
+  renderChairFeed();
   const g=id=>box.querySelector('#'+id);
   const prev=()=>{const v=g('ev-photo').value;const im=g('ev-photoprev');im.classList.toggle('hide',!v);if(v)im.src='images/'+v};prev();
   g('ev-photo').onchange=prev;
@@ -909,6 +911,25 @@ async function renderEventsOwner(){
     if(error){toast(error.message,true);return}
     w.innerHTML=`<div class="card"><h2 style="margin-top:0">Coming to ${b.dataset.nm}</h2>${(data||[]).length?`<table><tbody>${data.map(r=>`<tr><td>${esc(r.full_name)}</td><td><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td></tr>`).join('')}</tbody></table>`:'<p class="small">No sign-ups yet.</p>'}<p style="margin-top:10px"><button id="evwhoclose">close</button></p></div>`;
     g('evwhoclose').onclick=()=>{w.innerHTML=''};w.scrollIntoView({behavior:'smooth'})});
+}
+
+/* ---------- owner: private chair-bookings calendar link (functions/chair-feed, sql/21) ---------- */
+async function renderChairFeed(){
+  const w=$('#chairfeed');if(!w)return;
+  const {data:tok,error}=await sb.rpc('admin_chair_feed');
+  if(error){w.innerHTML=`<p class="err">${esc(error.message)}</p>`;return}
+  const url=tok?SB_URL+'/functions/v1/chair-feed?token='+tok:'';
+  w.innerHTML=`<p class="small">Every chair booking (chair, stylist's first name, AM or PM) in your Google Calendar, next to your own events. Bookings still happen here. Google refreshes linked calendars on its own schedule, which can take several hours.</p>
+    ${tok?`<div class="row"><input id="cf-url" readonly value="${esc(url)}" style="flex:1;min-width:220px;font-size:14px" aria-label="Chair bookings calendar link"><button id="cf-copy">copy link</button></div>
+      <p><button class="link small" id="cf-new">get a new link</button></p>`
+    :`<div class="row"><button id="cf-make">create link</button></div>`}
+    <p class="small"><b>Add it to Google Calendar</b> (on a computer): 1. Copy the link. 2. Open <a href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank" rel="noopener">Google Calendar &rarr; Other calendars &rarr; + &rarr; From URL</a>. 3. Paste it and click Add calendar. It then shows on your phone's Google Calendar too.</p>
+    <p class="small">Keep this link private: anyone who has it can see who has which chair. If it gets shared by mistake, tap <b>get a new link</b> and the old one stops working.</p>`;
+  const make=async()=>{const {error}=await sb.rpc('admin_chair_feed_new');if(error){toast(error.message,true);return}renderChairFeed()};
+  if($('#cf-make'))$('#cf-make').onclick=make;
+  if($('#cf-new'))$('#cf-new').onclick=async()=>{const b=$('#cf-new');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='tap again: the old link stops working';return}
+    await make();toast('New link ready. Re-add it in Google Calendar.')};
+  if($('#cf-copy'))$('#cf-copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied.')}catch(e){$('#cf-url').select();toast('Selected. Press copy on your keyboard or phone.')}};
 }
 
 /* ---------- owner: classic rental applications ---------- */
