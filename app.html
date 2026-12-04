@@ -490,10 +490,10 @@ function bindStylist(){
     await load();  /* pick up anything Sean just changed, like a document sent back */
     if(docsFor(d).some(x=>!x.ok)){showDocsModal(d);return}
     const price=Number(b.dataset.price||65);
-    if(S.balance<price){note('','That time costs $'+price+' and your credit bank has $'+S.balance+'. Add credits above, then try again.');return}
+    if(S.balance<price){note('','That time takes '+price+' booking credits and you have '+S.balance+'. Add credits above, then try again.');return}
     const {error}=await sb.rpc('book_chair',{p_chair:Number(c),p_day:d,p_block:blk});
     if(error){if(/documents/i.test(error.message||'')){showDocsModal(d);return}throw error}
-    await load();note('Booked: chair '+c+', '+dayLabel(d)+', '+(blk==='AM'?'morning':'afternoon')+'. $'+price+' taken from your chair credits.')}));
+    await load();note('Booked: chair '+c+', '+dayLabel(d)+', '+(blk==='AM'?'morning':'afternoon')+'. '+price+' booking credits used.')}));
   document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{
     const cost=Number(b.dataset.cost),la0=new Date().toLocaleString('sv-SE',{timeZone:'America/Los_Angeles'}).replace(' ','T').slice(0,16);
     const st=b.dataset.day+'T'+(b.dataset.blk==='AM'?'09:00':'15:15'),en=b.dataset.day+'T'+(b.dataset.blk==='AM'?'14:45':'21:00');
@@ -501,16 +501,16 @@ function bindStylist(){
     const sib=b.dataset.sib===''?null:Number(b.dataset.sib),HALF=65;
     let refund,extra='';
     if(en<=la0)refund=0;
-    else if(sib!==null){ /* other half of this day is still booked: the half you keep goes back to $65 */
+    else if(sib!==null){ /* other half of this day is still booked: the half you keep goes back to 65 credits */
       refund=Math.max(0,cost+sib-2*HALF+(hrs>=24?HALF:Math.round(HALF*0.5)));
-      extra=' The half you keep goes back to the regular $'+HALF+' price, because it is no longer part of a full day.'}
+      extra=' The half you keep goes back to the regular '+HALF+' credits, because it is no longer part of a full day.'}
     else refund=hrs>=24?cost:Math.round(cost*0.5);
     const why=en<=la0?'That time has already passed, so nothing comes back.':hrs>=24?'That is more than 24 hours ahead, so you get all of it back.':'That is inside 24 hours, so only half comes back.';
     const msg=(sib!==null&&en>la0)
-      ?'Cancel this half-day?\n\nYou paid $'+(cost+sib)+' for the full day. The half you keep goes back to the regular $'+HALF+' price, so you would get $'+refund+' back in chair credits.'+(hrs>=24?'':' That is inside 24 hours, so only half of the cancelled half comes back.')
-      :'Cancel this booking?\n\nYou paid $'+cost+' and would get $'+refund+' back in chair credits. '+why;
+      ?'Cancel this half-day?\n\nThe full day used '+(cost+sib)+' booking credits. The half you keep goes back to the regular '+HALF+' credits, so you would get '+refund+' booking credits back.'+(hrs>=24?'':' That is inside 24 hours, so only half of the cancelled half comes back.')
+      :'Cancel this booking?\n\nThis booking used '+cost+' booking credits. You would get '+refund+' back. '+why;
     if(!confirm(msg))return;run(async()=>{
-    const {data,error}=await sb.rpc('cancel_booking',{p_booking:b.dataset.cancel});if(error)throw error;await load();note('Cancelled. '+data+' chair credits returned.')})});
+    const {data,error}=await sb.rpc('cancel_booking',{p_booking:b.dataset.cancel});if(error)throw error;await load();note('Cancelled. '+data+' booking credits returned.')})});
 }
 const mkey=(y,m)=>y*12+m;
 function monthGrid(scope,st,minD,maxD,mark){
@@ -555,7 +555,7 @@ async function bookingViews(){
   h+=`<h2>My week</h2><div class="mnav"><button data-wk="-1" aria-label="previous week">&larr;</button><b style="font-size:18px">${wl}</b><button data-wk="1" aria-label="next week">&rarr;</button></div><div class="card" style="padding:6px 14px">`+
     wk.map(ds=>{const bs=mineDays[ds]||[];return `<div class="dp"><span class="cn">${dayLabel(ds)}${ds===today?' <span class="tag ok">today</span>':''}</span><span style="flex:1">${bs.length?bs.map(b=>`chair ${b.chair_id} · ${lab(b.block)}`).join(', '):'<span class="small">not scheduled</span>'}</span></div>`}).join('')+'</div>';
   // month calendar + day panel
-  h+=`<h2>Book a chair</h2><p class="small">Morning $65 &middot; afternoon $65 &middot; whole day $100. Pick a day, then a chair. You can book up to ${S.maxAhead} days ahead.</p>`;
+  h+=`<h2>Book a chair</h2><p class="small">Morning 65 credits &middot; afternoon 65 credits &middot; whole day 100 credits. Pick a day, then a chair. You can book up to ${S.maxAhead} days ahead.</p>`;
   h+=monthGrid('c',S.cal,today,maxD,ds=>{const n=(mineDays[ds]||[]).length;return n?`${n} booked`:''});
   const sel=S.cal.sel;
   if(sel&&sel>=today&&sel<=maxD){
@@ -564,11 +564,11 @@ async function bookingViews(){
       if(ended(sel,b))return `<button disabled>${lab(b)} · passed</button>`;
       if(taken.has(key))return `<button disabled>${lab(b)} · taken</button>`;
       const other=b==='AM'?'PM':'AM';const price=mineSet.has(`${c.id}|${sel}|${other}`)?35:65;
-      return `<button data-book="${c.id}|${sel}|${b}" data-price="${price}">${lab(b)} &middot; $${price}${price===35?'<br><span class="small">completes your day</span>':''}</button>`}).join('')+'</div>').join('')+'</div>';
+      return `<button data-book="${c.id}|${sel}|${b}" data-price="${price}">${lab(b)} &middot; ${price} credits${price===35?'<br><span class="small">completes your day</span>':''}</button>`}).join('')+'</div>').join('')+'</div>';
   }else h+='<p class="small">Tap a day above to see the chairs.</p>';
   const up=mine.filter(b=>b.day>=today);
-  h+=`<h2>My bookings</h2>`+(up.length?`<table>${up.map(b=>`<tr><td>${dayLabel(b.day)}</td><td>chair ${b.chair_id} · ${lab(b.block)}</td><td>${fmt$(b.cost)}</td><td><button data-cancel="${b.id}" data-day="${b.day}" data-blk="${b.block}" data-cost="${b.cost}" data-sib="${(()=>{const s=up.find(x=>x.id!==b.id&&x.chair_id===b.chair_id&&x.day===b.day);return s?s.cost:''})()}">cancel</button></td></tr>`).join('')}</table>`:'<p class="small">Nothing booked yet.</p>');
-  h+=`<h2>Chair credit history</h2>`+((lg.data||[]).length?`<table>${lg.data.map(r=>`<tr><td>${new Date(r.created_at).toLocaleDateString()}</td><td>${esc(r.reason)}</td><td style="text-align:right">${r.amount>0?'+':''}${r.amount}</td></tr>`).join('')}</table>`:'<p class="small">No activity yet.</p>');
+  h+=`<h2>My bookings</h2>`+(up.length?`<table>${up.map(b=>`<tr><td>${dayLabel(b.day)}</td><td>chair ${b.chair_id} · ${lab(b.block)}</td><td>${b.cost} credits</td><td><button data-cancel="${b.id}" data-day="${b.day}" data-blk="${b.block}" data-cost="${b.cost}" data-sib="${(()=>{const s=up.find(x=>x.id!==b.id&&x.chair_id===b.chair_id&&x.day===b.day);return s?s.cost:''})()}">cancel</button></td></tr>`).join('')}</table>`:'<p class="small">Nothing booked yet.</p>');
+  h+=`<h2>Booking credit history</h2>`+((lg.data||[]).length?`<table>${lg.data.map(r=>`<tr><td>${new Date(r.created_at).toLocaleDateString()}</td><td>${esc(r.reason)}</td><td style="text-align:right">${r.amount>0?'+':''}${r.amount}</td></tr>`).join('')}</table>`:'<p class="small">No activity yet.</p>');
   return h;
 }
 function bindCal(){
