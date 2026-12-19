@@ -1,9 +1,25 @@
 # Cult
 
-> Cult is a hair salon at 12 NE 10th Ave, Portland, Oregon 97232. Sean Thomas is a hairstylist and colorist there with 24 years of experience. Book at https://www.vagaro.com/destijlpdx/book-now
+> Cult is an eight-chair hair salon at 12 NE 10th Ave, Portland, Oregon 97232, in central Northeast Portland. Clients book haircuts and color with stylist Sean Thomas. Independent stylists can rent a chair by the half day or day through a membership, or rent a chair month to month.
 
-## Pages
-- [Book](https://culthairpdx.com/book.html): book an appointment
-- [The salon](https://culthairpdx.com/space.html): about the salon
-- [Bio](https://culthairpdx.com/bio.html): about Sean Thomas
-- [Join](https://culthairpdx.com/join.html): stylists applying for a chair
+- Haircuts and color: book with Sean Thomas, a hairstylist and colorist with 24 years of experience, through Vagaro.
+- On-demand chair rental ("Join the Cult"): $29 a month membership, then $65 a half day or $100 a full day, no lease. Door codes 7am to 11pm. New members start with a free 30-minute Monday tour.
+- Classic chair rental: your own chair, month to month, by application.
+- Events: classes for stylists, nights out and pop-ups at the salon.
+- Ample parking.
+
+## Clients
+
+- [Book with Sean](https://culthairpdx.com/book.html): haircut or color appointment, booked through Vagaro
+- [Book on Vagaro](https://www.vagaro.com/destijlpdx/book-now): the booking page itself
+- [The salon](https://culthairpdx.com/space.html): photos of the space
+
+## Stylists
+
+- [Join the Cult](https://culthairpdx.com/join.html): on-demand chair rental by the half day or day, prices and chair credit packs
+- [Classic rental](https://culthairpdx.com/rent.html): rent your own chair month to month; application form
+
+## Optional
+
+- [Events](https://culthairpdx.com/events.html): classes, karaoke nights and gatherings
+- [Terms](https://culthairpdx.com/terms.html), [Privacy](https://culthairpdx.com/privacy.html)
